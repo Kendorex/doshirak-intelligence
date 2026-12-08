@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174a38">
+  <meta name="description" content="Студенческий бюджет, реальные расходы и меню до стипендии.">
+  <title>Доширак Intelligence</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Доширак Intelligence — главная">
+        <img src="/static/icon.svg" width="40" height="40" alt="">
+        <span>Доширак <span class="brand-light">Intelligence</span></span>
+      </a>
+      <span class="header-note">На твоей стороне. Даже после доставки.</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div><p class="eyebrow">ФИНАНСОВЫЙ КОНСУЛЬТАНТ СТУДЕНТА</p><h1>Доживём до стипендии?</h1><p class="subtitle">Посчитаем деньги. Разберём покупки. Придумаем, что есть.</p></div>
+        <div class="payday"><span class="small-label">Следующая стипендия</span><strong id="payday-date">25-го числа</strong><span id="payday-amount">10 000 ₽</span></div>
+      </section>
+
+      <div id="global-error" class="notice error" role="alert" hidden></div>
+      <div class="layout">
+        <aside>
+          <section class="panel settings-panel" aria-labelledby="budget-title">
+            <h2 id="budget-title">Точка отсчёта</h2>
+            <form id="settings-form">
+              <label for="balance">Сколько денег сейчас <span>₽</span></label>
+              <input id="balance" name="balance" type="number" min="0" max="100000000" step="0.01" placeholder="Введите остаток" required inputmode="decimal">
+              <p class="field-note">Фактический остаток на сегодня. В выписке его нет.</p>
+              <label for="scholarship">Стипендия <span>₽ / месяц</span></label>
+              <input id="scholarship" name="scholarship" type="number" min="0" max="1000000" step="0.01" value="10000" required inputmode="decimal">
+              <p class="field-note">Приходит 25-го. В день выплаты вводите остаток уже с ней.</p>
+              <details class="reserve-settings"><summary>Оставить деньги на другие расходы</summary><label for="reserve">Резерв <span>₽ до стипендии</span></label><input id="reserve" name="reserve" type="number" min="0" max="100000000" step="0.01" value="0" inputmode="decimal"><p class="field-note">Проезд, связь и другие расходы. Эта сумма не попадёт в корзину.</p></details>
+              <p class="field-note catalog-note">Цены продуктов — из официального каталога «ВкусВилл». Настройка cookies не нужна. Наличие по адресу проверяется в магазине.</p>
+              <button id="save-settings" class="button primary" type="submit">Рассчитать бюджет</button>
+              <p id="settings-status" class="form-status" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="statement-section" aria-labelledby="statement-title">
+            <div class="section-heading"><h2 id="statement-title">Выписка Т-Банка</h2><label class="text-button" for="statement-file" tabindex="0" id="upload-label">Заменить</label></div>
+            <input id="statement-file" type="file" accept=".csv,.xlsx" class="file-input">
+            <p id="statement-name" class="filename">Загружаем данные…</p>
+            <p id="statement-info" class="muted small"></p>
+            <div class="divider"></div>
+            <h3>Куда уходят деньги</h3>
+            <p id="history-period" class="muted small"></p>
+            <div id="categories" class="categories"></div>
+            <p id="history-footnote" class="muted small"></p>
+          </section>
+        </aside>
+
+        <div class="workspace">
+          <section class="panel forecast" aria-labelledby="forecast-title">
+            <div class="section-heading"><h2 id="forecast-title">До стипендии <span id="days-left">—</span></h2><span id="forecast-tag" class="tag">Нужен остаток</span></div>
+            <div class="metrics">
+              <div class="metric main-metric"><span class="small-label">Вероятность дожить</span><strong id="probability">—<span>%</span></strong><span id="probability-caption" class="muted small">при привычных тратах</span></div>
+              <div class="metric"><span class="small-label">Можно тратить в день</span><strong id="daily-limit">—</strong><span class="muted small">после твоего резерва</span></div>
+              <div class="metric"><span class="small-label">На продукты до выплаты</span><strong id="food-budget">—</strong><span class="muted small">после резерва на другие траты</span></div>
+            </div>
+            <p id="forecast-note" class="forecast-note">Введи остаток слева — проверим, хватит ли его до 25-го.</p>
+            <details class="method"><summary>Как это рассчитано</summary><p id="method-text"></p><p>Бюджет на продукты = остаток − заданный тобой резерв на прочие расходы. При нулевом резерве вся сумма доступна для корзины. Исторический прогноз вероятности сравнивает привычные расходы с полным остатком; резерв второй раз к ним не прибавляется. История не раскрывает неизвестные будущие платежи.</p></details>
+          </section>
+
+          <section class="panel advisor" aria-labelledby="advisor-title">
+            <div class="advisor-heading"><div class="advisor-title"><span class="agent-mark" aria-hidden="true">Д</span><div><h2 id="advisor-title">Давай разберёмся</h2><p class="muted small">Без финансовой магии. С лёгким осуждением.</p></div></div><span class="tag" id="llm-status">Проверяем подключение</span></div>
+            <div id="connection-notice" class="notice" hidden></div>
+            <div class="quick-actions">
+              <button class="chip" data-prompt="Проанализируй мои расходы. На чём можно сэкономить до стипендии?">Разобрать расходы</button>
+              <button class="chip" data-prompt="Найди необязательные покупки в моей выписке и мягко осуди самые неразумные. Предложи конкретную экономию.">За что меня осуждать?</button>
+              <button class="chip" data-prompt="Найди скидки на недорогие крупы, овощи или молочные продукты в каталоге ВкусВилл. Покажи подтверждённые цены, условия акций и ссылки. Если акций нет, честно скажи об этом и покажи обычные недорогие продукты.">Найти скидки</button>
+            </div>
+            <div id="messages" class="messages" role="log" aria-label="Диалог с консультантом" aria-live="polite">
+              <div id="chat-empty" class="chat-empty"><span class="empty-glyph" aria-hidden="true">≈</span><p>Деньги любят счёт.<br><span class="muted">А твои покупки — независимое мнение.</span></p></div>
+            </div>
+            <p id="agent-progress" class="progress" role="status" hidden><span class="spinner"></span><span id="progress-text">Агент изучает данные…</span></p>
+            <div id="chat-error" class="notice error" role="alert" hidden></div>
+            <form id="chat-form" class="composer">
+              <label class="sr-only" for="message">Сообщение консультанту</label>
+              <textarea id="message" placeholder="Например: могу ли я позволить себе пиццу за 600 ₽?" rows="1" maxlength="4000" required></textarea>
+              <button id="send-message" class="button primary" type="submit">Спросить</button>
+            </form>
+          </section>
+
+          <section class="panel menu-section" aria-labelledby="menu-title">
+            <div class="section-heading menu-heading"><div><p class="eyebrow">ПОЕСТЬ И УЛОЖИТЬСЯ</p><h2 id="menu-title">Меню до стипендии</h2></div><button id="create-menu" class="button secondary">Составить меню</button></div>
+            <p id="menu-empty" class="muted menu-description">Простые блюда и корзина по ценам официального каталога «ВкусВилл». Местное наличие и доставка не включены.</p>
+            <div id="menu-error" class="notice error" role="alert" hidden></div>
+            <div id="menu-content" hidden></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer><span>Доширак Intelligence</span><span>Выписка хранится локально. Для ответа агент передаёт LLM сводку расходов.</span></footer>
+  </div>
+</body>
+</html>
